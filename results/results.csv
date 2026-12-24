@@ -1,0 +1,5 @@
+scenario,cash_m,tickets_m,split_keep_pct,net_ev_usd
+quiet,150,40,93.5,0.52
+mid,350,120,82.0,0.85
+hype,650,400,54.5,1.00
+fever,900,800,34.2,0.89

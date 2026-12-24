@@ -1,0 +1,44 @@
+<!doctype html><html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:,">
+<title>Mega-Lottery Split-Pot EV Paradox</title>
+<meta name="description" content="Why does a $1.5 billion jackpot rarely turn a $2 ticket into a +EV bet once ticket sales surge?">
+<meta property="og:title" content="Mega-Lottery Split-Pot EV Paradox">
+<meta property="og:image" content="og-card.png">
+<link rel="stylesheet" href="css/site.css">
+</head><body>
+<header class="mast"><div class="in"></div></header>
+<main class="wrap">
+<section class="hero">
+  <div class="kicker">Tier 3 Audit · #364 · Strange money & economic traps · FinanceAtlas · US / CA / GB / IN / EU</div>
+  <h1>Why does a $1.5 billion jackpot rarely turn a $2 ticket into a +EV bet once ticket sales surge?</h1>
+  <p class="thesis" id="thesis">Computing baseline from open parameters...</p>
+</section>
+<div class="kpis" id="kpis"></div>
+<div class="card panel" style="margin:16px 0">
+  <h3>Expected value ($ per $2 ticket) after tax & split-pot sharing</h3>
+  <div id="chart"></div>
+  <p class="small" style="margin:8px 0 0;color:var(--muted)" id="chart-note">When 500M tickets chase 1-in-292M odds (λ=1.71 expected winners), splitting steals ~52% of the jackpot!</p>
+</div>
+<div class="card panel">
+  <div class="sec-h"><h3 style="margin:0">Jackpot hype vs. net expected value (292M odds)</h3><a class="small" href="calculator.html">Open interactive lab →</a></div>
+  <div class="tbl"><table id="tbl"></table></div>
+</div>
+</main>
+<footer><div class="in"></div></footer>
+<script type="module">
+import { COL, fmt, svg, text, scale, nice, ticks, hover, clear, renderChrome } from './js/kit.js';
+import { ticketEv } from './js/model.js';
+renderChrome({ brandMain: "Giant Jackpot, Lower EV", brandSub: "Poisson Split-Pot Math", repo: "https://github.com/sanh2o/lottery-expected-value-jackpot-paradox", tabs: [['home','index.html',"Overview"],['calc','calculator.html',"Calculator"],['meth','methods.html',"Methods"]], active: 'home', footerHtml: '<span>Open-data &amp; first-principles audit</span><span>MIT License</span>' });
+const data = await (await fetch('./data/study.json')).json();
+const rows=data.scenarios.map(s=>({...s,...ticketEv(s.cash_m,s.tickets_m,35)}));
+document.getElementById('thesis').innerHTML = `Huge jackpots trigger ticket fevers that cannibalize themselves. At <strong>$900M cash (800M tickets)</strong>, expected winners hit <strong>λ=${rows[3].lambda.toFixed(2)}</strong> — Poisson splitting eats <strong>${((1-rows[3].splitShare)*100).toFixed(0)}%</strong> of your pot, leaving a $2 ticket worth <strong>$${rows[3].netEv.toFixed(2)} after tax</strong>.`;
+document.getElementById('kpis').innerHTML = `<div class="kpi warn"><b>$${rows[0].netEv.toFixed(2)}</b><span>EV @ $150M cash</span></div><div class="kpi warn"><b>$${rows[1].netEv.toFixed(2)}</b><span>EV @ $350M cash</span></div><div class="kpi warn"><b>$${rows[2].netEv.toFixed(2)}</b><span>EV @ $650M cash</span></div><div class="kpi warn"><b>$${rows[3].netEv.toFixed(2)}</b><span>EV @ $900M fever</span></div>`;
+const W=680, H=195, sx=scale(0, 2.3, 225, W-75);
+const g=svg('svg',{viewBox:`0 0 ${W} ${H}`,class:'chart'},document.getElementById('chart'));
+svg('line',{x1:sx(2),x2:sx(2),y1:10,y2:H-18,stroke:COL.sage,'stroke-dasharray':'4,3','stroke-width':1.8},g);
+text(g,sx(2),H-4,'$2.00 breakeven',{'text-anchor':'middle','font-size':9.5,fill:COL.sage});
+rows.forEach((r,i)=>{const y=18+i*42;text(g,217,y+17,r.label,{'text-anchor':'end','font-size':10.5});const b=svg('rect',{x:225,y:y+2,width:sx(r.netEv)-225,height:24,rx:3,fill:r.netEv>=2?COL.sage:COL.terra},g);text(g,sx(r.netEv)+6,y+18,`$${r.netEv.toFixed(2)} (${(r.splitShare*100).toFixed(0)}% pot kept)`,{class:'lbl'});hover(b,`<b>${r.label}</b><br>Net EV: $${r.netEv.toFixed(2)} on $2 ticket`);});
+document.getElementById('tbl').innerHTML = `<thead><tr><th>Scenario</th><th class="num">λ Winners</th><th class="num">Pot Kept</th><th class="num">Net EV / $2</th></tr></thead><tbody>`+rows.map(r=>`<tr><td>${r.label}</td><td class="num">${r.lambda.toFixed(2)}</td><td class="num">${(r.splitShare*100).toFixed(0)}%</td><td class="num">$${r.netEv.toFixed(2)}</td></tr>`).join('')+`</tbody>`;
+</script>
+</body></html>

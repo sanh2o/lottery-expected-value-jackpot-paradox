@@ -1,0 +1,21 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { ticketEv } from '../web/js/model.js';
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const data = JSON.parse(fs.readFileSync(path.join(root, 'web/data/study.json'), 'utf8'));
+
+test('4 jackpot scenarios present', () => assert.equal(data.scenarios.length, 4));
+test('zero crowd tickets gives splitShare = 1.0', () => assert.equal(ticketEv(500, 0, 0).splitShare, 1));
+test('higher crowd strictly cuts splitShare', () => assert.ok(ticketEv(500, 600).splitShare < ticketEv(500, 100).splitShare));
+test('quiet $150M ticket loses money after tax', () => assert.ok(ticketEv(150, 40, 35).netEv < 2.0));
+test('fever $900M with 800M crowd loses money after 35% tax', () => assert.ok(ticketEv(900, 800, 35).netEv < 2.0));
+test('zero tax beats 35% tax strictly', () => assert.ok(ticketEv(650, 400, 0).netEv > ticketEv(650, 400, 35).netEv));
+test('split formula matches (1 - e^-1)/1 at lambda=1', () => { const t = ticketEv(500, 292.201338, 0); assert.ok(Math.abs(t.splitShare - (1 - Math.exp(-1))) < 1e-4); });
+test('grossJackpotEv scales linearly with jackpot', () => assert.ok(Math.abs(ticketEv(1000, 200, 0).grossJackpotEv / ticketEv(500, 200, 0).grossJackpotEv - 2) < 1e-9));
+test('profit = netEv - 2.0', () => { const r = ticketEv(650, 400, 35); assert.ok(Math.abs(r.profit - (r.netEv - 2)) < 1e-12); });
+test('hype crowd of 400M yields lambda > 1.3', () => assert.ok(ticketEv(650, 400).lambda > 1.3));
+test('scenarios sorted ascending by cash_m', () => { for(let i=0;i<3;i++) assert.ok(data.scenarios[i].cash_m < data.scenarios[i+1].cash_m); });
+test('odds > 290M', () => assert.ok(data.odds > 290000000));

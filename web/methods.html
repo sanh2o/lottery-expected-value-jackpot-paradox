@@ -1,0 +1,32 @@
+<!doctype html><html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:,">
+<title>Methods · Mega-Lottery Split-Pot EV Paradox</title>
+<link rel="stylesheet" href="css/site.css">
+</head><body>
+<header class="mast"><div class="in"></div></header>
+<main class="wrap">
+<section class="hero">
+  <div class="kicker">Methodology &amp; Limits · #364</div>
+  <h1>How Mega-Lottery Split-Pot EV Paradox is computed</h1>
+  <p class="thesis">Exact Poisson split-pot expected value factor (1 − e^(−λ)) / λ adjusting gross jackpot odds for duplicate winning tickets.</p>
+</section>
+<div class="card panel" style="margin-bottom:16px">
+  <h3>Core equations</h3>
+  <p style="font-family:'JetBrains Mono',monospace;font-size:13px;line-height:1.7;background:var(--bg2,#f4f1ea);padding:12px 14px;border-radius:6px;overflow-x:auto">EV = [(J/N)·(1 − e^(−λ))/λ + EV_small] · (1 − tax), where λ = Tickets / N</p>
+</div>
+<div class="card panel" style="margin-bottom:16px">
+  <h3>Data &amp; parameter sources</h3>
+  <ul><li><strong>US Powerball Game Odds:</strong> Jackpot odds 1 in 292,201,338; $2 ticket price.</li></ul>
+</div>
+<div class="card panel">
+  <h3>What this calculation cannot say</h3>
+  <ul><li>Ignores birthday-number clustering (which worsens real duplicate-winner splitting on numbers ≤31).</li></ul>
+</div>
+</main>
+<footer><div class="in"></div></footer>
+<script type="module">
+import { renderChrome } from './js/kit.js';
+renderChrome({ brandMain: "Giant Jackpot, Lower EV", brandSub: "Poisson Split-Pot Math", repo: "https://github.com/sanh2o/lottery-expected-value-jackpot-paradox", tabs: [['home','index.html',"Overview"],['calc','calculator.html',"Calculator"],['meth','methods.html',"Methods"]], active: 'meth', footerHtml: '<span>Open data &amp; first principles</span><span>MIT License</span>' });
+</script>
+</body></html>
